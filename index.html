@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>宠物星球</title>
+<style>
+body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',Arial,sans-serif;}
+.logo-title,.pet-name{font-family:'STKaiti','KaiTi','PingFang SC',serif;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+button{cursor:pointer;border:none;background:none;font-family:inherit;}
+input{font-family:inherit;outline:none;border:none;background:none;}
+:root{--purple:#7C5CBF;--purple-light:#A07FD8;--purple-dark:#5A3D9A;--pink:#F08080;--pink-light:#FFB6C1;--yellow:#FFD700;--green:#5DC87A;--blue:#6AABF7;--orange:#FFA94D;--bg:#F5F0FF;--card:#FFFFFF;--text:#2D1B69;--text-sub:#8070A8;--border:#E8E0F5;--shadow:0 4px 20px rgba(124,92,191,0.15);--radius:20px;--radius-sm:12px;--nav-h:80px;--topbar-h:70px;}
+.page{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);}
+.page.active{display:flex;}
+.login-bg{position:absolute;inset:0;background:linear-gradient(160deg,#7C5CBF 0%,#A07FD8 40%,#F5C6E8 80%,#FFE8D6 100%);overflow:hidden;}
+.cloud{position:absolute;background:rgba(255,255,255,0.3);border-radius:50px;filter:blur(2px);}
+.c1{width:200px;height:60px;top:8%;left:5%;animation:drift 8s ease-in-out infinite;}
+.c2{width:140px;height:45px;top:15%;right:8%;animation:drift 11s ease-in-out infinite reverse;}
+.c3{width:180px;height:55px;top:25%;left:30%;animation:drift 9s ease-in-out infinite 2s;}
+@keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(20px)}}
+.stars-bg{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,rgba(255,255,255,0.8) 0%,transparent 100%),radial-gradient(2px 2px at 60% 20%,rgba(255,255,255,0.7) 0%,transparent 100%),radial-gradient(2px 2px at 90% 70%,rgba(255,255,255,0.7) 0%,transparent 100%);}
+.login-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:32px 16px;gap:24px;}
+@media(min-width:480px){.login-content{padding:40px 24px;gap:32px;}}
+.login-logo{text-align:center;}
+.logo-planet{font-size:72px;animation:float 3s ease-in-out infinite;display:block;margin-bottom:8px;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.logo-title{font-size:42px;color:white;text-shadow:0 2px 12px rgba(0,0,0,0.2);}
+.logo-sub{font-size:16px;color:rgba(255,255,255,0.85);margin-top:6px;}
+.login-card{background:rgba(255,255,255,0.95);border-radius:28px;padding:28px 24px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(124,92,191,0.3);}
+.login-tabs{display:flex;gap:8px;margin-bottom:20px;background:var(--bg);border-radius:12px;padding:4px;}
+.tab-btn{flex:1;padding:10px;border-radius:10px;font-size:14px;font-weight:700;color:var(--text-sub);transition:all 0.2s;}
+.tab-btn.active{background:var(--purple);color:white;}
+.login-form{display:none;flex-direction:column;gap:12px;}
+.login-form.active{display:flex;}
+.input-group{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:var(--radius-sm);padding:14px 16px;border:2px solid transparent;transition:border-color 0.2s;}
+.input-group:focus-within{border-color:var(--purple-light);}
+.input-icon{font-size:18px;}
+.input-group input{flex:1;font-size:15px;color:var(--text);}
+.input-group input::placeholder{color:var(--text-sub);}
+.code-btn{font-size:13px;font-weight:700;color:var(--purple);white-space:nowrap;padding:4px 8px;}
+.login-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;margin-top:8px;background:linear-gradient(135deg,var(--purple) 0%,var(--purple-light) 100%);border-radius:var(--radius-sm);color:white;font-size:17px;font-weight:800;box-shadow:0 6px 20px rgba(124,92,191,0.4);transition:transform 0.15s;}
+.login-btn:active{transform:scale(0.97);}
+.btn-icon{font-size:20px;}
+.login-tip{text-align:center;font-size:12px;color:var(--text-sub);margin-top:8px;}
+.account-list{display:flex;flex-direction:column;gap:10px;margin:16px 0;}
+.account-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg);border-radius:var(--radius-sm);cursor:pointer;}
+.account-avatar{font-size:28px;}
+.account-info{flex:1;}
+.account-name{font-size:15px;font-weight:700;color:var(--text);}
+.account-petname{font-size:12px;color:var(--text-sub);}
+.modal-add-btn{width:100%;padding:12px;border-radius:var(--radius-sm);border:2px dashed var(--border);font-size:14px;font-weight:700;color:var(--purple);}
+.top-bar{height:var(--topbar-h);background:white;display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-shadow:0 2px 12px rgba(124,92,191,0.1);flex-shrink:0;z-index:10;}
+.user-info{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--purple-light),var(--pink-light));display:flex;align-items:center;justify-content:center;font-size:22px;}
+.user-name{display:block;font-size:15px;font-weight:800;color:var(--text);}
+.user-level{display:block;font-size:12px;color:var(--text-sub);}
+.top-coins{display:flex;gap:12px;}
+.coin-item{display:flex;align-items:center;gap:4px;}
+.coin-icon{font-size:18px;}
+.coin-val{font-size:15px;font-weight:800;color:var(--text);}
+.content-area{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(var(--nav-h) + 8px);-webkit-overflow-scrolling:touch;}
+.bottom-nav{height:var(--nav-h);background:white;display:flex;align-items:center;box-shadow:0 -2px 20px rgba(124,92,191,0.1);flex-shrink:0;position:absolute;bottom:0;left:0;right:0;padding:0 8px;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:var(--radius-sm);transition:all 0.2s;color:var(--text-sub);}
+.nav-btn.active{color:var(--purple);background:rgba(124,92,191,0.08);}
+.nav-icon{font-size:26px;transition:transform 0.2s;}
+.nav-btn.active .nav-icon{transform:scale(1.15);}
+.nav-label{font-size:11px;font-weight:700;}
+.card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:12px 16px;}
+.card-title{font-size:16px;font-weight:800;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.btn-primary{background:linear-gradient(135deg,var(--purple),var(--purple-light));color:white;border-radius:var(--radius-sm);padding:14px 24px;font-size:15px;font-weight:800;box-shadow:0 4px 14px rgba(124,92,191,0.35);transition:transform 0.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary:active{transform:scale(0.97);}
+.btn-green{background:linear-gradient(135deg,#5DC87A,#3DAA5A);color:white;border-radius:var(--radius-sm);padding:14px 24px;font-size:15px;font-weight:800;box-shadow:0 4px 14px rgba(93,200,122,0.35);transition:transform 0.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-green:active{transform:scale(0.97);}
+.btn-orange{background:linear-gradient(135deg,var(--orange),#FF8C00);color:white;border-radius:var(--radius-sm);padding:14px 24px;font-size:15px;font-weight:800;box-shadow:0 4px 14px rgba(255,169,77,0.35);transition:transform 0.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-orange:active{transform:scale(0.97);}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(45,27,105,0.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px;}
+.modal.hidden{display:none;}
+.modal-card{background:white;border-radius:28px;padding:28px 24px;width:100%;max-width:480px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.modal-title{font-size:20px;font-weight:800;color:var(--text);text-align:center;margin-bottom:20px;}
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:rgba(45,27,105,0.9);color:white;padding:12px 24px;border-radius:100px;font-size:14px;font-weight:700;z-index:999;white-space:nowrap;transition:opacity 0.3s;}
+.toast.hidden{opacity:0;pointer-events:none;}
+.loading{position:fixed;inset:0;z-index:200;background:rgba(245,240,255,0.9);display:flex;align-items:center;justify-content:center;}
+.loading.hidden{display:none;}
+.loading-inner{text-align:center;}
+.loading-pet{font-size:48px;animation:float 1.5s ease-in-out infinite;}
+.loading-inner p{font-size:14px;color:var(--text-sub);margin-top:12px;font-weight:700;}
+.pet-scene{min-height:340px;position:relative;background:linear-gradient(180deg,#C8E8FF 0%,#D8F0E8 60%,#E8F8D0 100%);border-radius:0 0 40px 40px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.pet-scene-sky{position:absolute;inset:0;pointer-events:none;}
+.pet-cloud{position:absolute;background:rgba(255,255,255,0.7);border-radius:40px;}
+.pet-ground{width:80%;height:20px;background:rgba(160,220,120,0.5);border-radius:50%;margin-top:10px;}
+.pet-main-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;}
+@keyframes petBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.pet-image-wrap{display:flex;align-items:center;justify-content:center;}
+.pet-mood-bubble{background:white;border-radius:20px;padding:6px 12px;font-size:14px;font-weight:700;color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.1);margin-bottom:4px;}
+.pet-name-area{text-align:center;margin-top:12px;position:relative;z-index:2;}
+.pet-name{font-size:26px;color:var(--text);}
+.pet-lv-badge{display:inline-block;background:rgba(124,92,191,0.15);color:var(--purple);font-size:13px;font-weight:800;padding:3px 12px;border-radius:100px;margin-top:4px;}
+.progress-section{padding:0 16px;margin-top:16px;}
+.progress-label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--text-sub);margin-bottom:6px;}
+.progress-bar{height:12px;background:var(--border);border-radius:100px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--purple),var(--purple-light));transition:width 0.5s ease;}
+.action-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px;}
+.action-card{background:white;border-radius:var(--radius-sm);padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 2px 10px rgba(124,92,191,0.1);transition:transform 0.15s;cursor:pointer;}
+.action-card:active{transform:scale(0.95);}
+.action-emoji{font-size:28px;}
+.action-label{font-size:12px;font-weight:700;color:var(--text);}
+.pet-tabs{display:flex;gap:8px;padding:12px 16px 0;overflow-x:auto;}
+.pet-tab{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 14px;border-radius:var(--radius-sm);cursor:pointer;border:2px solid var(--border);background:white;transition:all 0.2s;}
+.pet-tab.active{border-color:var(--purple);background:rgba(124,92,191,0.08);}
+.pet-tab-emoji{font-size:24px;}
+.pet-tab-name{font-size:11px;font-weight:700;color:var(--text-sub);}
+.pet-tab.active .pet-tab-name{color:var(--purple);}
+.shop-cats{display:flex;gap:8px;padding:16px 16px 8px;overflow-x:auto;}
+.shop-cat-btn{flex-shrink:0;padding:8px 16px;border-radius:100px;font-size:13px;font-weight:700;color:var(--text-sub);background:white;border:2px solid var(--border);transition:all 0.2s;}
+.shop-cat-btn.active{background:var(--purple);color:white;border-color:var(--purple);}
+.shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:8px 16px 16px;}
+.shop-item{background:white;border-radius:var(--radius-sm);padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(124,92,191,0.1);cursor:pointer;transition:transform 0.15s;}
+.shop-item:active{transform:scale(0.95);}
+.shop-item-emoji{font-size:36px;}
+.shop-item-name{font-size:13px;font-weight:700;color:var(--text);text-align:center;}
+.shop-item-price{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--orange);}
+.config-locked{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;gap:16px;text-align:center;}
+.config-lock-icon{font-size:64px;}
+.config-lock-title{font-size:20px;font-weight:800;color:var(--text);}
+.config-lock-sub{font-size:14px;color:var(--text-sub);}
+.config-section{margin:0 16px 16px;}
+.config-section-title{font-size:14px;font-weight:800;color:var(--text-sub);padding:12px 4px 8px;letter-spacing:1px;}
+.config-item{background:white;border-radius:var(--radius-sm);display:flex;align-items:center;padding:16px;margin-bottom:8px;box-shadow:0 2px 8px rgba(124,92,191,0.08);cursor:pointer;}
+.config-item:active{background:var(--bg);}
+.config-item-icon{font-size:24px;margin-right:12px;}
+.config-item-info{flex:1;}
+.config-item-title{font-size:15px;font-weight:700;color:var(--text);}
+.config-item-sub{font-size:12px;color:var(--text-sub);margin-top:2px;}
+.config-item-arrow{font-size:18px;color:var(--text-sub);}
+.profile-header{background:linear-gradient(135deg,var(--purple) 0%,var(--purple-light) 100%);padding:24px 20px 32px;border-radius:0 0 32px 32px;color:white;text-align:center;}
+.profile-week{font-size:13px;opacity:0.8;margin-bottom:8px;}
+.profile-stars-big{font-size:48px;font-weight:800;}
+.profile-stars-label{font-size:14px;opacity:0.85;}
+.profile-stats{display:flex;justify-content:center;gap:24px;margin-top:16px;}
+.profile-stat{text-align:center;}
+.profile-stat-val{font-size:24px;font-weight:800;}
+.profile-stat-label{font-size:12px;opacity:0.8;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;}
+.bar-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{width:100%;background:linear-gradient(180deg,var(--purple-light),var(--purple));border-radius:6px 6px 0 0;min-height:4px;transition:height 0.5s ease;}
+.bar-day{font-size:11px;font-weight:700;color:var(--text-sub);}
+.bar-val{font-size:11px;font-weight:800;color:var(--purple);}
+.adopt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0;}
+.adopt-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:var(--radius-sm);border:2px solid var(--border);cursor:pointer;transition:all 0.2s;background:white;}
+.adopt-item.selected{border-color:var(--purple);background:rgba(124,92,191,0.08);}
+.adopt-item-emoji{font-size:32px;}
+.adopt-item-name{font-size:11px;font-weight:700;color:var(--text);text-align:center;}
+.star-log{display:flex;flex-direction:column;gap:8px;}
+.star-log-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:white;border-radius:var(--radius-sm);box-shadow:0 2px 8px rgba(124,92,191,0.08);}
+.star-log-icon{font-size:20px;}
+.star-log-info{flex:1;}
+.star-log-title{font-size:14px;font-weight:700;color:var(--text);}
+.star-log-time{font-size:11px;color:var(--text-sub);margin-top:2px;}
+.star-log-val{font-size:16px;font-weight:800;}
+.star-log-val.plus{color:#5DC87A;}
+.star-log-val.minus{color:var(--pink);}
+.empty-state{text-align:center;padding:48px 24px;}
+.empty-emoji{font-size:56px;margin-bottom:12px;}
+.empty-title{font-size:18px;font-weight:800;color:var(--text);margin-bottom:6px;}
+.empty-sub{font-size:14px;color:var(--text-sub);}
+.graduate-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 16px 16px;}
+.graduate-card{background:white;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);text-align:center;cursor:pointer;}
+.graduate-emoji{font-size:48px;margin-bottom:8px;}
+.graduate-name{font-size:15px;font-weight:800;color:var(--text);}
+.graduate-date{font-size:12px;color:var(--text-sub);}
+.graduate-badge{display:inline-block;background:linear-gradient(135deg,#FFD700,#FFA500);color:white;font-size:11px;font-weight:800;padding:3px 10px;border-radius:100px;margin-top:6px;}
+@keyframes pop{0%{transform:scale(0.8);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.anim-pop{animation:pop 0.3s ease forwards;}
+.anim-slideup{animation:slideUp 0.3s ease forwards;}
+.anim-shake{animation:shake 0.4s ease;}
+@keyframes wag{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+/* 小手机 320-479px 优化 */
+@media(max-width:380px){.adopt-grid{grid-template-columns:repeat(3,1fr);gap:6px;}.adopt-item{padding:10px 4px;}.adopt-item-emoji{font-size:26px;}.shop-item-emoji{font-size:28px;}.shop-item-name{font-size:11px;}.coin-item{font-size:12px;}.top-coins{gap:6px;}.action-emoji{font-size:24px;}.action-label{font-size:10px;}.action-card{padding:10px 4px;}}
+/* 大手机 480px+ */
+@media(min-width:480px){.action-grid{gap:12px;padding:18px;}.shop-grid{grid-template-columns:repeat(3,1fr);gap:14px;}.adopt-grid{grid-template-columns:repeat(4,1fr);gap:12px;}.pet-scene{min-height:360px;}.card{margin:14px 20px;padding:22px;}}
+/* 小平板 600px+ */
+@media(min-width:600px){.action-grid{gap:16px;padding:24px;}.action-card{padding:18px 12px;}.action-emoji{font-size:32px;}.action-label{font-size:14px;}.shop-grid{grid-template-columns:repeat(4,1fr);gap:16px;}.pet-scene{min-height:420px;}.card{margin:16px 28px;}.profile-header{padding:32px 28px 40px;border-radius:0 0 40px 40px;}.profile-stars-big{font-size:56px;}.profile-stats{gap:32px;}.profile-stat-val{font-size:28px;}.graduate-grid{grid-template-columns:repeat(3,1fr);}}
+/* 平板 768px+ (10寸iPad竖屏) */
+@media(min-width:768px){.content-area{max-width:720px;margin:0 auto;}.shop-grid{grid-template-columns:repeat(4,1fr);gap:16px;padding:12px 20px 20px;}.action-grid{grid-template-columns:repeat(5,1fr);gap:16px;padding:20px 28px;}.pet-scene{min-height:460px;}.modal-card{max-width:520px;padding:32px 28px;}.card{margin:16px 0;}.shop-cats{padding:20px 20px 12px;justify-content:center;}.pet-tabs{padding:16px 20px 4px;justify-content:center;}.profile-header{padding:36px 32px 48px;}.bar-chart{height:160px;}}
+/* 桌面 1024px+ (iPad横屏 / PC) */
+@media(min-width:1024px){.content-area{max-width:860px;}.shop-grid{grid-template-columns:repeat(5,1fr);gap:18px;}.pet-scene{min-height:500px;border-radius:0 0 48px 48px;}.card{margin:16px 0;padding:24px;}.modal-card{max-width:560px;}.action-grid{gap:20px;padding:24px 40px;}.action-card{padding:20px 14px;}.action-emoji{font-size:34px;}.action-label{font-size:15px;}.profile-header{border-radius:0 0 48px 48px;}.profile-stars-big{font-size:64px;}.graduate-grid{grid-template-columns:repeat(4,1fr);}}
+/* 大桌面 1280px+ */
+@media(min-width:1280px){.content-area{max-width:960px;}.shop-grid{grid-template-columns:repeat(6,1fr);gap:20px;}.pet-scene{min-height:540px;}.modal-card{max-width:600px;}}
+</style>
+</head>
+<body>
+<div id="page-login" class="page active">
+  <div class="login-bg"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="stars-bg"></div></div>
+  <div class="login-content">
+    <div class="login-logo">
+      <div class="logo-planet">🌍</div>
+      <h1 class="logo-title">宠物星球</h1>
+      <p class="logo-sub">养一只专属你的小宠物</p>
+    </div>
+    <div class="login-card">
+      <div class="login-tabs">
+        <button class="tab-btn active" onclick="switchLoginTab('account')">账号登录</button>
+        <button class="tab-btn" onclick="switchLoginTab('register')">注册</button>
+      </div>
+      <div id="login-account" class="login-form active">
+        <div class="input-group"><span class="input-icon">👤</span><input type="text" placeholder="用户名" id="input-username"></div>
+        <div class="input-group"><span class="input-icon">🔒</span><input type="password" placeholder="密码" id="input-password"></div>
+      </div>
+      <div id="login-register" class="login-form">
+        <div class="input-group"><span class="input-icon">👤</span><input type="text" placeholder="设置用户名" id="input-reg-username"></div>
+        <div class="input-group"><span class="input-icon">🔑</span><input type="password" placeholder="设置口令（至少6位）" id="input-reg-pwd"></div>
+        <div class="input-group"><span class="input-icon">🔑</span><input type="password" placeholder="确认口令" id="input-reg-pwd2"></div>
+      </div>
+      <button class="login-btn" id="login-btn" onclick="doLogin()"><span id="login-btn-text">进入宠物星球</span><span class="btn-icon">🚀</span></button>
+      <p id="js-status" style="text-align:center;font-size:11px;color:#5DC87A;margin-top:6px;display:none">✅ JS 已加载</p>
+      <p class="login-tip">测试账号：admin / 123456</p>
+    </div>
+    <div id="account-picker" class="modal hidden"><div class="modal-card"><h3 class="modal-title">选择小主人</h3><div id="account-list" class="account-list"></div><button class="modal-add-btn" onclick="addNewAccount()">＋ 添加新账号</button></div></div>
+  </div>
+</div>
+<div id="page-app" class="page">
+  <div class="top-bar">
+    <div class="user-info" onclick="showAccountPicker()">
+      <div class="avatar" id="top-avatar">🐣</div>
+      <div class="user-detail"><span class="user-name" id="top-username">小主人</span><span class="user-level" id="top-petname">还没有宠物</span></div>
+    </div>
+    <div class="top-coins">
+      <div class="coin-item"><span class="coin-icon">⭐</span><span class="coin-val" id="top-stars">0</span></div>
+      <div class="coin-item"><span class="coin-icon">🪙</span><span class="coin-val" id="top-coins">0</span></div>
+      <div class="coin-item"><span class="coin-icon">🏅</span><span class="coin-val" id="top-medals">0</span></div>
+    </div>
+  </div>
+  <div class="content-area" id="content-area"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="navigate('mypet')" id="nav-mypet"><span class="nav-icon">🐾</span><span class="nav-label">我的宠物</span></button>
+    <button class="nav-btn" onclick="navigate('shop')" id="nav-shop"><span class="nav-icon">🛍️</span><span class="nav-label">商店</span></button>
+    <button class="nav-btn" onclick="navigate('config')" id="nav-config"><span class="nav-icon">⚙️</span><span class="nav-label">配置中心</span></button>
+    <button class="nav-btn" onclick="navigate('profile')" id="nav-profile"><span class="nav-icon">📊</span><span class="nav-label">个人中心</span></button>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<div id="loading" class="loading hidden"><div class="loading-inner"><div class="loading-pet">🐾</div><p>加载中...</p></div></div>
+<script>
+/* ═══════════════════════════════════════════
+   Supabase REST API 直连，无需 CDN
+   ═══════════════════════════════════════════ */
+const SUPABASE_URL='https://tmuwgmidkcbznqngodpp.supabase.co';
+const SUPABASE_KEY='sb_publishable_KwsgpgschB9kV7b1hUXBLw_FMr_ucIp';
+const CLOUD_ENABLED=true;
+function _api(path,opt){opt=opt||{};opt.headers=opt.headers||{};opt.headers.apikey=SUPABASE_KEY;opt.headers.Authorization='Bearer '+SUPABASE_KEY;return fetch(SUPABASE_URL+path,opt);}
+const PET_TYPES=[{id:'border_collie',name:'边牧',emoji:'🐕',color:'#4A90D9'},{id:'silver_gradation',name:'银渐层',emoji:'🐱',color:'#A0A0B8'},{id:'panda',name:'熊猫',emoji:'🐼',color:'#555'},{id:'corgi',name:'柯基',emoji:'🐶',color:'#E8A830'},{id:'monkey',name:'猴子',emoji:'🐒',color:'#C07840'},{id:'french_bulldog',name:'法斗',emoji:'🐾',color:'#888'},{id:'husky',name:'哈士奇',emoji:'🐺',color:'#708090'},{id:'golden_retriever',name:'金毛',emoji:'🦮',color:'#D4A030'}];
+const PET_LEVELS={lv_range:[{min:1,max:3,stage:'幼崽期',scale:0.6,desc:'圆滚滚的小宝宝'},{min:4,max:8,stage:'少年期',scale:0.8,desc:'活泼好动的小家伙'},{min:9,max:14,stage:'青年期',scale:0.95,desc:'日渐成熟的少年'},{min:15,max:19,stage:'成年期',scale:1.1,desc:'威风凛凛的大家伙'},{min:20,max:20,stage:'✨ 已毕业',scale:1.2,desc:'完全长大，独立生活'}]};
+const SHOP_ITEMS={snack:[{id:'pet_food',name:'宠物粮食',emoji:'🍖',price:3,anim:'eat'},{id:'sausage',name:'火腿肠',emoji:'🌭',price:3,anim:'eat'},{id:'cake',name:'奶糕',emoji:'🍰',price:4,anim:'eat'},{id:'jelly',name:'果冻',emoji:'🍮',price:3,anim:'eat'},{id:'bread',name:'面包',emoji:'🍞',price:2,anim:'eat'}],toy:[{id:'ball',name:'玩具球',emoji:'⚽',price:5,anim:'play'},{id:'racket',name:'网球拍',emoji:'🎾',price:6,anim:'play'},{id:'frisbee',name:'飞盘',emoji:'🥏',price:5,anim:'play'},{id:'rope',name:'跳绳',emoji:'🪢',price:4,anim:'play'}],clothes:[{id:'shirt',name:'上衣',emoji:'👕',price:8,anim:'dress'},{id:'pants',name:'裤子',emoji:'👖',price:7,anim:'dress'},{id:'tshirt',name:'短袖',emoji:'👚',price:6,anim:'dress'},{id:'tie',name:'领带',emoji:'👔',price:5,anim:'dress'},{id:'hat',name:'帽子',emoji:'🎩',price:6,anim:'dress'}],game:[{id:'soccer',name:'踢足球',emoji:'⚽',price:5,anim:'jump'},{id:'jump_rope',name:'跳绳',emoji:'🪢',price:5,anim:'jump'},{id:'parkour',name:'跑酷',emoji:'🏃',price:5,anim:'run'}],clean:[{id:'shampoo',name:'沐浴露',emoji:'🧴',price:3,anim:'bath'},{id:'brush',name:'梳子',emoji:'🪮',price:2,anim:'bath'},{id:'towel',name:'毛巾',emoji:'🧣',price:2,anim:'bath'},{id:'sponge',name:'浴球',emoji:'🟣',price:3,anim:'bath'},{id:'scissors',name:'美容剪',emoji:'✂️',price:4,anim:'bath'}],medal:[{id:'medal',name:'兑换勋章',emoji:'🏅',price:10,anim:'celebrate',special:true}]};
+const SHOP_CATS=[{id:'snack',label:'🍖 零食'},{id:'toy',label:'🎮 玩具'},{id:'clothes',label:'👕 衣服'},{id:'game',label:'🕹️ 游戏'},{id:'clean',label:'🧹 清洁'},{id:'medal',label:'🏅 勋章兑换'}];
+const DEFAULT_STAR_ITEMS={study:{label:'📚 学习类',items:[{id:'s1',name:'在校完成作业',val:2},{id:'s2',name:'周周练全部写完',val:2},{id:'s3',name:'周周练完成优秀',val:3},{id:'s4',name:'习字册清秀',val:2},{id:'s5',name:'数学小测全对',val:3},{id:'s6',name:'记作业本子',val:1},{id:'s7',name:'主动想到学习',val:2},{id:'s8',name:'练钢琴',val:2}]},life:{label:'🏠 生活类',items:[{id:'l1',name:'按时起床',val:1},{id:'l2',name:'主动洗漱',val:1},{id:'l3',name:'吃早饭',val:1},{id:'l4',name:'行动快速不拖拉',val:2},{id:'l5',name:'一天不抠手指',val:2},{id:'l6',name:'放学衣服整洁',val:1}]},sport:{label:'🏃 运动类',items:[{id:'sp1',name:'跳绳',val:2},{id:'sp2',name:'跑步',val:2},{id:'sp3',name:'踢球',val:2},{id:'sp4',name:'骑车',val:2}]},honest:{label:'💯 诚信类',items:[{id:'h1',name:'放学说实话',val:3}]},other:{label:'✨ 其他类',items:[{id:'o1',name:'积木拼搭专注',val:2},{id:'o2',name:'照顾家里的宠物',val:2}]}};
+const DEFAULT_DEDUCT_ITEMS=[{id:'d1',name:'发脾气',val:-2},{id:'d2',name:'不听话',val:-1},{id:'d3',name:'作业不认真',val:-2},{id:'d4',name:'撒谎',val:-3},{id:'d5',name:'打人',val:-3}];
+let APP={currentUser:null,currentPetIndex:0,currentPage:'mypet',configUnlocked:false};
+const Store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},set(k,v){localStorage.setItem(k,JSON.stringify(v));},getUsers(){return this.get('pet_users')||[];},saveUsers(u){this.set('pet_users',u);if(CLOUD_ENABLED)this._x('_su',u);},getUser(id){return this.get('pet_user_'+id);},saveUser(u){this.set('pet_user_'+u.id,u);if(CLOUD_ENABLED)this._x('_su',u);},_t:null,_x(m,d){clearTimeout(this._t);this._t=setTimeout(function(){var rows=Array.isArray(d)?d.map(function(u){var f=Store.getUser(u.id)||{};return{user_id:u.id,username:u.username,phone:u.phone||'',data:f,updated_at:new Date().toISOString()};}):[{user_id:d.id,username:d.username,phone:d.phone||'',data:d,updated_at:new Date().toISOString()}];_api('/rest/v1/profiles',{method:'POST',body:JSON.stringify(rows),headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}}).then(function(r){if(!r.ok)console.warn('Sync err:',r.status);}).catch(function(e){console.warn('Sync err:',e.message)});},300);},async syncFromCloud(userId){if(!CLOUD_ENABLED)return null;try{var r=await _api('/rest/v1/profiles?select=*&user_id=eq.'+encodeURIComponent(userId)+'&limit=1');if(!r.ok)return null;var d=await r.json();var row=d[0];if(!row)return null;this.set('pet_user_'+userId,row.data);if(row.username||row.phone){var users=this.getUsers();var idx=users.findIndex(function(u){return u.id===userId;});if(idx===-1)users.push({id:userId,username:row.username,phone:row.phone||''});else{users[idx].username=row.username;users[idx].phone=row.phone||'';}this.set('pet_users',users);}return row.data;}catch(e){console.warn('Fetch err:',e.message);return null;}}};
+(async function initCloud(){if(!CLOUD_ENABLED)return;try{var r=await _api('/rest/v1/profiles?select=user_id,username,phone');if(!r.ok)return;var data=await r.json();if(!data||!data.length)return;var local=Store.getUsers();var map=new Map();data.forEach(function(row){map.set(row.user_id,{id:row.user_id,username:row.username,phone:row.phone||''});});local.forEach(function(u){if(!map.has(u.id))map.set(u.id,u);});Store.set('pet_users',Array.from(map.values()));}catch(e){console.warn('Init cloud err:',e.message);}})();
+(async function initCloud(){if(!CLOUD_ENABLED)return;const{data,error}=await SB.from('profiles').select('user_id,username,phone');if(error||!data||!data.length)return;const local=Store.getUsers();const map=new Map();data.forEach(r=>map.set(r.user_id,{id:r.user_id,username:r.username,phone:r.phone||''}));local.forEach(u=>{if(!map.has(u.id))map.set(u.id,u);});const merged=Array.from(map.values());Store.set('pet_users',merged);})();
+function createNewUser(username,phone='',passwordHash=''){const uid='u_'+Date.now();const now=new Date();return{id:uid,username:username||'小主人',phone,passwordHash,avatar:'🐣',coins:10,medals:0,configPin:'123456',cycleStart:now.toISOString().split('T')[0],cycleDays:7,pets:[],graduated:[],starLog:[],shopLog:[],weekData:{},inventory:{snack:{},toy:{},clothes:{},game:{},clean:{}},starItems:JSON.parse(JSON.stringify(DEFAULT_STAR_ITEMS)),deductItems:JSON.parse(JSON.stringify(DEFAULT_DEDUCT_ITEMS)),shopItems:JSON.parse(JSON.stringify(SHOP_ITEMS)),createdAt:now.toISOString()};}
+function createNewPet(typeId){const t=PET_TYPES.find(p=>p.id===typeId);return{id:'pet_'+Date.now(),typeId,name:t?t.name:'小宠物',emoji:t?t.emoji:'🐾',level:1,adoptedAt:new Date().toISOString(),mood:'happy',clothes:[]};}
+function getCycleInfo(user){const start=new Date(user.cycleStart);const now=new Date();const diff=Math.floor((now-start)/(864e5));const idx=Math.floor(diff/user.cycleDays);const cs=new Date(start);cs.setDate(cs.getDate()+idx*user.cycleDays);const ce=new Date(cs);ce.setDate(ce.getDate()+user.cycleDays-1);return{cycleIndex:idx,start:cs,end:ce,dayInCycle:diff%user.cycleDays,startStr:fmt(cs),endStr:fmt(ce)};}
+function fmt(d){return`${d.getMonth()+1}月${d.getDate()}日`;}
+function getCycleKey(user){return getCycleInfo(user).start.toISOString().split('T')[0];}
+function getCycleStars(user){const k=getCycleKey(user);const d=user.weekData[k];if(!d)return{gained:0,deducted:0,total:0,log:[]};return{gained:d.gained||0,deducted:d.deducted||0,total:(d.gained||0)-(d.deducted||0),log:d.log||[]};}
+function addStarRecord(user,item,val){const k=getCycleKey(user);if(!user.weekData[k])user.weekData[k]={gained:0,deducted:0,log:[]};const wd=user.weekData[k];if(val>0)wd.gained=(wd.gained||0)+val;else wd.deducted=(wd.deducted||0)+Math.abs(val);wd.log=wd.log||[];wd.log.unshift({name:item.name,val,time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),date:new Date().toLocaleDateString('zh-CN')});Store.saveUser(user);}
+function calcCoins(s){if(s<90)return 0;return 30+Math.floor((s-90)/5);}
+function getUpgradeThreshold(level){if(level<=3)return 90;if(level<=8)return 120;if(level<=14)return 150;return 180;}
+function showToast(msg,dur=2000){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),dur);}
+function showModal(id){document.getElementById(id).classList.remove('hidden');}
+function hideModal(id){document.getElementById(id).classList.add('hidden');}
+let loginTab='account';
+async function hashPassword(pwd){try{const d=new TextEncoder().encode(pwd);const h=await crypto.subtle.digest('SHA-256',d);return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');}catch(e){let h=0;for(let i=0;i<pwd.length;i++){h=((h<<5)-h)+pwd.charCodeAt(i);h|=0;}return 'fallback_'+Math.abs(h).toString(16);}}
+function switchLoginTab(tab){loginTab=tab;const tabs=document.querySelectorAll('.tab-btn');tabs[0].classList.toggle('active',tab==='account');tabs[1].classList.toggle('active',tab==='register');document.getElementById('login-account').classList.toggle('active',tab==='account');document.getElementById('login-register').classList.toggle('active',tab==='register');const btn=document.getElementById('login-btn-text');btn.textContent=tab==='register'?'注册并进入':'进入宠物星球';}
+async function doLogin(){try{const users=Store.getUsers();if(!users)throw new Error('Store.getUsers returned null');const btn=document.getElementById('login-btn');btn.disabled=true;try{if(loginTab==='register'){await doRegister(users);}else{await loginByAccount(users);}}catch(e){alert('登录失败: '+e.message);console.error(e);}finally{btn.disabled=false;}}catch(e){alert('初始化失败: '+e.message);}}
+async function loginByAccount(users){const uname=document.getElementById('input-username').value.trim();const pwd=document.getElementById('input-password').value;if(!uname){showToast('请输入用户名');return;}if(!pwd){showToast('请输入密码');return;}let user=users.find(u=>u.username===uname);if(!user){showToast('账号不存在，请先注册');return;}let full=Store.getUser(user.id)||user;const hash=await hashPassword(pwd);if(full.passwordHash&&full.passwordHash!==hash){showToast('密码错误');return;}if(!full.passwordHash){full.passwordHash=hash;Store.saveUser(full);}loginAs(full);}
+async function doRegister(users){const uname=document.getElementById('input-reg-username').value.trim();const pwd=document.getElementById('input-reg-pwd').value;const pwd2=document.getElementById('input-reg-pwd2').value;if(!uname){showToast('请设置用户名');return;}if(!/^[a-zA-Z0-9_一-龥]{2,12}$/.test(uname)){showToast('用户名2-12位，支持中英文数字');return;}if(users.find(u=>u.username===uname)){showToast('该用户名已被使用，请换一个');return;}if(pwd.length<6){showToast('口令至少6位');return;}if(pwd!==pwd2){showToast('两次口令不一致');return;}const hash=await hashPassword(pwd);const user=createNewUser(uname,'',hash);users.push({id:user.id,username:user.username,phone:''});Store.saveUsers(users);Store.saveUser(user);showToast('注册成功！');loginAs(user);}
+async function loginAs(user){showLoading(true);let cloudUser=null;if(CLOUD_ENABLED){cloudUser=await Store.syncFromCloud(user.id);}const finalUser=cloudUser||user;if(CLOUD_ENABLED&&!cloudUser&&user.pets!==undefined){Store.saveUser(user);}APP.currentUser=finalUser;APP.currentPetIndex=0;APP.configUnlocked=false;document.getElementById('page-login').classList.remove('active');document.getElementById('page-app').classList.add('active');updateTopBar();navigate('mypet');showLoading(false);}
+function showLoading(show){const el=document.getElementById('loading');if(show)el.classList.remove('hidden');else el.classList.add('hidden');}
+function showAccountPicker(){const users=Store.getUsers();const list=document.getElementById('account-list');list.innerHTML='';users.forEach(u=>{const fu=Store.getUser(u.id);const pn=fu&&fu.pets.length?fu.pets[0].name+' 等':'还没有宠物';list.innerHTML+=`<div class="account-item" onclick="loginAs(Store.getUser('${u.id}'))"><div class="account-avatar">${fu?.avatar||'🐣'}</div><div class="account-info"><div class="account-name">${u.username}</div><div class="account-petname">${pn}</div></div></div>`;});showModal('account-picker');}
+function addNewAccount(){hideModal('account-picker');document.getElementById('page-app').classList.remove('active');document.getElementById('page-login').classList.add('active');}
+function updateTopBar(){const user=APP.currentUser;if(!user)return;document.getElementById('top-username').textContent=user.username;const pet=user.pets[APP.currentPetIndex];document.getElementById('top-petname').textContent=pet?`${pet.emoji} ${pet.name} LV${pet.level}`:'还没有宠物';document.getElementById('top-avatar').textContent=user.avatar||'🐣';const stars=getCycleStars(user);document.getElementById('top-stars').textContent=stars.total;document.getElementById('top-coins').textContent=user.coins;document.getElementById('top-medals').textContent=user.medals;}
+function navigate(page){APP.currentPage=page;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('nav-'+page)?.classList.add('active');document.getElementById('content-area').scrollTop=0;if(page==='mypet')renderMyPet();else if(page==='shop')renderShop();else if(page==='config')renderConfig();else if(page==='profile')renderProfile();}
+function lighten(hex,a){const n=parseInt(hex.replace('#',''),16);return'#'+[Math.min(255,(n>>16)+a),Math.min(255,((n>>8)&0xFF)+a),Math.min(255,(n&0xFF)+a)].map(v=>v.toString(16).padStart(2,'0')).join('');}
+function renderPetSVG(pet,scale=1){const s=Math.round(180*scale);const lv=pet.level;let imgFile='baby.png';if(lv>=4&&lv<=8)imgFile='1month.png';else if(lv>=9&&lv<=14)imgFile='2month.png';else if(lv>=15&&lv<=19)imgFile='3month.png';else if(lv>=20)imgFile='5month.png';const prefix='';return `<img src="${prefix}${imgFile}" alt="${pet.name}" style="width:${s}px;height:${s}px;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(0,0,0,0.15));animation:petBob 2.5s ease-in-out infinite">`;}
+function renderPetTabs(user){if(!user.pets.length)return'';return`<div class="pet-tabs">${user.pets.map((p,i)=>`<div class="pet-tab ${i===APP.currentPetIndex?'active':''}" onclick="switchPet(${i})"><span class="pet-tab-emoji">${p.emoji}</span><span class="pet-tab-name">${p.name}</span></div>`).join('')}</div>`;}
+function renderPetScene(pet,user,stars){const stage=PET_LEVELS.lv_range.find(r=>pet.level>=r.min&&pet.level<=r.max);const mood=stars.total<0?'😢':pet.level>=15?'😎':'😄';return`<div class="pet-scene"><div class="pet-scene-sky"><div class="pet-cloud" style="width:120px;height:36px;top:10%;left:8%;animation:drift 8s ease-in-out infinite"></div><div class="pet-cloud" style="width:80px;height:26px;top:18%;right:10%;animation:drift 11s ease-in-out infinite reverse"></div></div><div class="pet-main-wrap" id="pet-main-wrap"><div class="pet-mood-bubble">${mood}</div>${renderPetSVG(pet,stage?stage.scale:1)}</div><div class="pet-ground"></div><div class="pet-name-area"><div class="pet-name">${pet.name}</div><div class="pet-lv-badge">LV${pet.level} · ${stage?stage.stage:''} · ${stage?stage.desc:''}</div></div></div>`;}
+function renderStarLog(log){if(!log.length)return'<div style="text-align:center;color:var(--text-sub);font-size:13px;padding:12px">今天还没有记录</div>';return`<div class="star-log">${log.map(l=>`<div class="star-log-item"><span class="star-log-icon">${l.val>0?'⭐':'💫'}</span><div class="star-log-info"><div class="star-log-title">${l.name}</div><div class="star-log-time">${l.date} ${l.time}</div></div><span class="star-log-val ${l.val>0?'plus':'minus'}">${l.val>0?'+':''}${l.val}</span></div>`).join('')}</div>`;}
+function renderMyPet(){const user=APP.currentUser;const area=document.getElementById('content-area');if(!user.pets.length){area.innerHTML=`<div class="empty-state anim-slideup"><div class="empty-emoji">🥚</div><div class="empty-title">还没有宠物</div><div class="empty-sub">领养一只专属小宠物，开始你们的旅程吧！</div><br><button class="btn-primary" onclick="showAdoptModal()" style="margin-top:8px">🐾 领养宠物</button></div>`;return;}
+const pet=user.pets[APP.currentPetIndex];const stars=getCycleStars(user);const cycle=getCycleInfo(user);const threshold=getUpgradeThreshold(pet.level);const pct=Math.round(Math.min(Math.max(stars.total,0)/threshold*100,100));
+area.innerHTML=`${renderPetTabs(user)}${renderPetScene(pet,user,stars)}<div class="progress-section card" style="margin-top:8px"><div class="progress-label"><span>⭐ 本周星星 ${stars.total} / ${threshold}</span><span>${cycle.startStr} ~ ${cycle.endStr}</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--text-sub);font-weight:700"><span>获得 +${stars.gained} ⭐</span><span>扣除 -${stars.deducted} ⭐</span><span>${pct>=100?'🎉 本周目标达成！':'还差 '+(threshold-stars.total)+' 颗升级'}</span></div></div><div class="card" style="margin-top:0"><div class="card-title">⚡ 今日记录</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn-green" style="flex:1;justify-content:center" onclick="showStarSheet('add')">⭐ 加星星</button><button class="btn-orange" style="flex:1;justify-content:center" onclick="showStarSheet('deduct')">💫 扣星星</button></div>${renderStarLog(stars.log.slice(0,5))}</div><div class="action-grid"><div class="action-card" onclick="doFeed()"><span class="action-emoji">🍖</span><span class="action-label">喂食</span></div><div class="action-card" onclick="doPlay()"><span class="action-emoji">🎮</span><span class="action-label">玩耍</span></div><div class="action-card" onclick="doDress()"><span class="action-emoji">👕</span><span class="action-label">变装</span></div><div class="action-card" onclick="doBath()"><span class="action-emoji">🛁</span><span class="action-label">洗澡</span></div><div class="action-card" onclick="doGame()"><span class="action-emoji">🕹️</span><span class="action-label">游戏</span></div></div>${user.pets.length<3?'<div style="text-align:center;padding:8px 16px 16px"><button class="btn-primary" onclick="showAdoptModal()">🐾 再领养一只</button></div>':''}${user.graduated.length?`<div class="card"><div class="card-title">🏆 毕业展示区</div><div class="graduate-grid">${user.graduated.map(g=>`<div class="graduate-card"><div class="graduate-emoji">${g.emoji}</div><div class="graduate-name">${g.name}</div><div class="graduate-date">毕业于 ${new Date(g.graduatedAt).toLocaleDateString('zh-CN')}</div><div class="graduate-badge">LV20 ✨ 毕业</div></div>`).join('')}</div></div>`:''}`;
+if(!document.getElementById('star-modal'))document.body.insertAdjacentHTML('beforeend',`<div id="star-modal" class="modal hidden"><div class="modal-card"><div class="modal-title" id="star-modal-title">⭐ 加星星</div><div id="star-list" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto"></div><button onclick="hideModal('star-modal')" style="width:100%;padding:14px;margin-top:16px;background:var(--bg);border-radius:var(--radius-sm);font-weight:800;color:var(--text-sub)">关闭</button></div></div>`);
+if(!document.getElementById('item-select-modal'))document.body.insertAdjacentHTML('beforeend',`<div id="item-select-modal" class="modal hidden"><div class="modal-card"><div class="modal-title" id="item-select-title">选择物品</div><div id="item-select-list" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-height:50vh;overflow-y:auto;padding:8px"></div><button onclick="hideModal('item-select-modal')" style="width:100%;padding:14px;margin-top:16px;background:var(--bg);border-radius:var(--radius-sm);font-weight:800;color:var(--text-sub)">关闭</button></div></div>`);}
+let starSheetMode='add';
+function showStarSheet(mode){starSheetMode=mode;const user=APP.currentUser;document.getElementById('star-modal-title').textContent=mode==='add'?'⭐ 选择加星项目':'💫 选择扣星项目';const list=document.getElementById('star-list');if(mode==='add'){let h='';Object.values(user.starItems).forEach(cat=>{h+=`<div style="font-size:13px;font-weight:800;color:var(--text-sub);padding:8px 0 4px">${cat.label}</div>`;cat.items.forEach(item=>{h+=`<div class="star-log-item" onclick="recordStar(${JSON.stringify(item).replace(/"/g,'&quot;')},${item.val})" style="cursor:pointer"><span class="star-log-icon">⭐</span><div class="star-log-info"><div class="star-log-title">${item.name}</div></div><span class="star-log-val plus">+${item.val}</span></div>`;});});list.innerHTML=h;}else{let h='';user.deductItems.forEach(item=>{h+=`<div class="star-log-item" onclick="recordStar(${JSON.stringify(item).replace(/"/g,'&quot;')},${item.val})" style="cursor:pointer"><span class="star-log-icon">💫</span><div class="star-log-info"><div class="star-log-title">${item.name}</div></div><span class="star-log-val minus">${item.val}</span></div>`;});list.innerHTML=h;}showModal('star-modal');}
+function showPetDialogue(msg,duration=2500){const wrap=document.getElementById('pet-main-wrap');if(!wrap)return;const dialogue=document.getElementById('pet-dialogue');if(dialogue)dialogue.remove();const div=document.createElement('div');div.id='pet-dialogue';div.style.cssText='position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);background:white;padding:10px 16px;border-radius:16px;font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:slideUp 0.3s ease;z-index:10;max-width:90%;text-align:center';div.innerHTML=msg;wrap.style.position='relative';wrap.appendChild(div);setTimeout(()=>{div.style.animation='fadeOut 0.3s ease forwards';setTimeout(()=>div.remove(),300);},duration);}
+function checkLevelUp(user){const stars=getCycleStars(user);const pet=user.pets[APP.currentPetIndex];if(!pet||pet.level>=20)return false;const threshold=getUpgradeThreshold(pet.level);if(stars.total<threshold)return false;pet.level++;const coins=calcCoins(stars.total);user.coins+=coins;user.cycleStart=new Date().toISOString().split('T')[0];user.weekData={};Store.saveUser(user);showPetDialogue('🎉 升级了！现在是 LV'+pet.level+(pet.level>=20?' ✨ 已毕业！':'')+' 获得 '+coins+' 金币！',3500);showToast('🎉 '+pet.name+' 升级到 LV'+pet.level+'！获得 '+coins+' 🪙');if(pet.level>=20){user.pets=user.pets.filter(p=>p.id!==pet.id);pet.graduatedAt=new Date().toISOString();user.graduated.push(pet);if(APP.currentPetIndex>=user.pets.length)APP.currentPetIndex=Math.max(0,user.pets.length-1);Store.saveUser(user);}return true;}
+function recordStar(item,val){const user=APP.currentUser;addStarRecord(user,item,val);hideModal('star-modal');showToast(val>0?`🌟 +${val} 星星！加油！`:`💫 ${val} 星星，继续努力！`);const leveledUp=val>0&&user.pets.length?checkLevelUp(user):false;if(user.pets.length&&!leveledUp){const addMsgs=['太棒了！你真厉害！','哇！又进步了呢！','太开心了，给你一个大大的赞！','继续保持哦！','为你感到骄傲！'];const dedMsgs=['啊哦，有点遗憾，下次要继续努力哦！','没关系，我们下次会做得更好！','小失误而已，不要气馁！','没关系，加油！'];const msgs=val>0?addMsgs:dedMsgs;const msg=msgs[Math.floor(Math.random()*msgs.length)];showPetDialogue(msg);}updateTopBar();renderMyPet();playSound(val>0?'star_add':'star_deduct');}
+function doFeed(){showItemSelectModal('snack','🍖 喂食','零食');
+}
+function doPlay(){showItemSelectModal('toy','🎮 玩耍','玩具');
+}
+function doBath(){showItemSelectModal('clean','🛁 洗澡','清洁用品');
+}
+function doDress(){showItemSelectModal('clothes','👕 变装','衣服');
+}
+function doGame(){showItemSelectModal('game','🕹️ 游戏','游戏');
+}
+function doSleep(){if(!APP.currentUser.pets.length){showToast('先领养一只宠物吧！');return;}animatePet('sleep');showToast('😴 宠物甜甜地睡着了...');playSound('sleep');setTimeout(()=>showPetDialogue('呼呼...好舒服...'),500);}
+function showItemSelectModal(catId,title,catName){const user=APP.currentUser;if(!user.pets.length){showToast('先领养一只宠物吧！');return;}const inv=user.inventory[catId]||{};const items=user.shopItems[catId]||SHOP_ITEMS[catId]||[];let hasItems=false;let html='';items.forEach(item=>{const count=inv[item.id]||0;if(count>0){hasItems=true;html+=`<div onclick="useItem('${catId}','${item.id}',${count})" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px;background:var(--bg);border-radius:var(--radius-sm);cursor:pointer;transition:transform 0.15s"><span style="font-size:36px">${item.emoji}</span><span style="font-size:13px;font-weight:700;color:var(--text);text-align:center">${item.name}</span><span style="font-size:12px;font-weight:800;color:var(--purple)">×${count}</span></div>`;}});if(!hasItems){html=`<div style="text-align:center;padding:40px 24px"><div style="font-size:48px;margin-bottom:12px">📦</div><div style="font-size:16px;font-weight:800;color:var(--text)">还没有${catName}</div><div style="font-size:14px;color:var(--text-sub);margin-top:8px">快去商店购买吧！</div><button onclick="hideModal('item-select-modal');navigate('shop')" style="margin-top:16px;padding:12px 24px;background:linear-gradient(135deg,var(--purple),var(--purple-light));color:white;border-radius:var(--radius-sm);font-weight:800">去商店购买</button></div>`;}document.getElementById('item-select-title').textContent=title;document.getElementById('item-select-list').innerHTML=html;showModal('item-select-modal');APP._currentItemCat=catId;}
+function useItem(catId,itemId,currentCount){const user=APP.currentUser;if(currentCount<=0){showToast('物品数量不足！');return;}const item=(user.shopItems[catId]||SHOP_ITEMS[catId])?.find(i=>i.id===itemId);if(!item)return;user.inventory[catId][itemId]=currentCount-1;if(user.inventory[catId][itemId]<=0)delete user.inventory[catId][itemId];Store.saveUser(user);hideModal('item-select-modal');const animMap={eat:'eat',play:'play',dress:'dress',bath:'bath',jump:'jump',run:'run'};const dialogueMap={eat:['好吃！我还要！','嗯嗯！真好吃！','爱你给我的食物！','这是我最喜欢的！'],play:['太好玩了！','再玩一次！','我好开心！','这个玩具真棒！'],dress:['我好看吗？','新衣服真舒服！','感觉自己帅呆了！','谢谢你的新衣服！'],bath:['洗得真舒服！','香喷喷的！','洗澡真享受！','谢谢你帮我洗澡！'],jump:['我跳得好高！','运动真开心！','再来一次！','我真是个运动健将！'],run:['跑起来真爽！','风在耳边呼呼响！','我们一起跑酷！','我是风一样的宠物！']};animatePet(animMap[item.anim]||'pop');const msgs=dialogueMap[item.anim]||['太开心了！'];const msg=msgs[Math.floor(Math.random()*msgs.length)];showPetDialogue(msg);const remain=user.inventory[catId][itemId]||0;showToast('✨ 互动成功！剩余'+remain+'个');updateTopBar();playSound('interact');}
+function animatePet(type){const wrap=document.getElementById('pet-main-wrap');if(!wrap)return;const a={eat:'🍖',play:'🎮',bath:'🛁',sleep:'💤'};const b=document.createElement('div');b.style.cssText=`position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-size:28px;animation:pop 0.5s ease forwards;pointer-events:none;z-index:10`;b.textContent=a[type]||'✨';wrap.style.position='relative';wrap.appendChild(b);setTimeout(()=>b.remove(),600);wrap.classList.add('anim-pop');setTimeout(()=>wrap.classList.remove('anim-pop'),300);}
+let selectedAdoptType=null;
+function showAdoptModal(){
+  const user=APP.currentUser;
+  if(user.pets.length>=3){showToast('最多同时养3只宠物哦！');return;}
+  const isFirstPet=user.pets.length===0;
+  selectedAdoptType=null;
+  if(!document.getElementById('adopt-modal')){
+    document.body.insertAdjacentHTML('beforeend',`
+    <div id="adopt-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-title">🐾 选择你的宠物</div>
+        <div id="adopt-medal-info" style="display:none;padding:12px;background:rgba(255,215,0,0.1);border-radius:12px;margin-bottom:12px;text-align:center">
+          <div style="font-size:14px;color:var(--text-sub);margin-bottom:6px">领养新宠物需要消耗 <b style="color:var(--orange)">10 枚勋章</b></div>
+          <div style="display:flex;justify-content:center;gap:20px">
+            <div><span style="font-size:20px">🏅</span><span style="font-size:18px;font-weight:800;color:var(--purple)" id="adopt-medal-count">0</span><span style="font-size:12px;color:var(--text-sub)">/10</span></div>
+          </div>
+        </div>
+        <div class="adopt-grid" id="adopt-grid"></div>
+        <input placeholder="给宠物起个名字" id="adopt-name-input" style="width:100%;padding:14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:15px;margin:12px 0;font-family:inherit">
+        <button class="btn-primary" style="width:100%;justify-content:center" onclick="confirmAdopt()" id="adopt-confirm-btn">确认领养 🐾</button>
+        <button onclick="hideModal('adopt-modal')" style="width:100%;padding:12px;margin-top:8px;background:var(--bg);border-radius:var(--radius-sm);font-weight:800;color:var(--text-sub)">取消</button>
+      </div>
+    </div>`);
+  }
+  if(!isFirstPet){
+    document.getElementById('adopt-medal-info').style.display='block';
+    document.getElementById('adopt-medal-count').textContent=user.medals;
+    document.getElementById('adopt-confirm-btn').textContent=user.medals>=10?'确认领养 🐾':'勋章不足';
+  }else{
+    document.getElementById('adopt-medal-info').style.display='none';
+    document.getElementById('adopt-confirm-btn').textContent='确认领养 🐾（首次免费）';
+  }
+  document.getElementById('adopt-grid').innerHTML=PET_TYPES.map(t=>`
+    <div class="adopt-item" id="adopt-${t.id}" onclick="selectAdoptType('${t.id}')">
+      <span class="adopt-item-emoji">${t.emoji}</span>
+      <span class="adopt-item-name">${t.name}</span>
+    </div>`).join('');
+  document.getElementById('adopt-name-input').value='';
+  showModal('adopt-modal');
+}
+function selectAdoptType(typeId){
+  selectedAdoptType=typeId;
+  const t=PET_TYPES.find(p=>p.id===typeId);
+  document.getElementById('adopt-name-input').value=t?t.name:'';
+  document.querySelectorAll('.adopt-item').forEach(e=>e.classList.remove('selected'));
+  const el=document.getElementById('adopt-'+typeId);
+  if(el)el.classList.add('selected');
+}
+function confirmAdopt(){
+  if(!selectedAdoptType){showToast('请先选择一种宠物！');return;}
+  const user=APP.currentUser;
+  const isFirstPet=user.pets.length===0;
+  if(!isFirstPet){
+    if(user.medals<10){showToast(`🏅 勋章不足！需要10枚勋章，当前只有${user.medals}枚`);return;}
+    if(!confirm(`确定领养新宠物吗？需要消耗 10 枚勋章，当前拥有 ${user.medals} 枚`)){return;}
+    user.medals-=10;
+  }
+  const name=document.getElementById('adopt-name-input').value.trim();
+  const pet=createNewPet(selectedAdoptType);
+  if(name)pet.name=name;
+  user.pets.push(pet);
+  Store.saveUser(user);
+  hideModal('adopt-modal');
+  APP.currentPetIndex=user.pets.length-1;
+  showToast(isFirstPet?`🎉 恭喜领养了 ${pet.name}！`:`🎉 领养成功！消耗10枚勋章，还剩${user.medals}枚`);
+  updateTopBar();
+  renderMyPet();
+  showPetDialogue(isFirstPet?'你好！我是你的新朋友啦！':'欢迎新朋友！我们好好相处吧！');
+  playSound('adopt');
+}
+function switchPet(i){APP.currentPetIndex=i;updateTopBar();renderMyPet();}
+function playSound(type){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator();const gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);const s={star_add:{f:[523,659,784],d:.15},star_deduct:{f:[400,300,250],d:.2},adopt:{f:[784,659,784,1047],d:.12},interact:{f:[440,523,659],d:.1},level_up:{f:[523,659,784,1047,1319],d:.1},buy:{f:[440,550,659],d:.08},sleep:{f:[392,330,294],d:.2}};const sv=s[type]||s.star_add;let t=ctx.currentTime;sv.f.forEach(f=>{osc.frequency.setValueAtTime(f,t);t+=sv.d;});gain.gain.setValueAtTime(0.25,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+sv.f.length*sv.d);osc.start(ctx.currentTime);osc.stop(ctx.currentTime+sv.f.length*sv.d);}catch(e){}}
+let currentShopCat='snack';
+function renderShop(){const user=APP.currentUser;const area=document.getElementById('content-area');area.innerHTML=`<div style="padding:16px 16px 8px;display:flex;align-items:center;justify-content:space-between"><div style="font-size:20px;font-weight:800;color:var(--text)">🛍️ 宠物商店</div><div style="display:flex;align-items:center;gap:6px;background:white;padding:8px 14px;border-radius:100px;box-shadow:var(--shadow)"><span style="font-size:18px">🪙</span><span style="font-size:16px;font-weight:800;color:var(--orange)" id="shop-coins">${user.coins}</span><span style="font-size:12px;color:var(--text-sub);font-weight:700">金币</span></div></div><div class="shop-cats" id="shop-cats">${SHOP_CATS.map(c=>`<button class="shop-cat-btn ${c.id===currentShopCat?'active':''}" onclick="switchShopCat('${c.id}')">${c.label}</button>`).join('')}</div><div class="shop-grid" id="shop-grid"></div><div id="buy-modal" class="modal hidden"><div class="modal-card" style="text-align:center"><div id="buy-item-emoji" style="font-size:64px;margin-bottom:8px"></div><div class="modal-title" id="buy-item-name"></div><div style="font-size:15px;color:var(--text-sub);margin-bottom:20px" id="buy-item-desc"></div><div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:20px"><span style="font-size:22px">🪙</span><span style="font-size:28px;font-weight:800;color:var(--orange)" id="buy-item-price"></span></div><div style="display:flex;gap:10px"><button class="btn-primary" style="flex:1;justify-content:center" id="buy-confirm-btn" onclick="confirmBuy()">确认购买</button><button onclick="hideModal('buy-modal')" style="flex:1;padding:14px;background:var(--bg);border-radius:var(--radius-sm);font-weight:800;color:var(--text-sub)">取消</button></div></div></div><div id="medal-modal" class="modal hidden"><div class="modal-card" style="text-align:center"><div style="font-size:64px;margin-bottom:8px">🏅</div><div class="modal-title">兑换勋章</div><div style="font-size:15px;color:var(--text-sub);margin-bottom:8px">消耗 <b style="color:var(--orange)">10枚金币</b> 兑换 1枚勋章</div><div style="font-size:13px;color:var(--text-sub);margin-bottom:20px">累计 <b style="color:var(--purple)">10枚勋章</b> 可领养新宠物</div><div style="display:flex;justify-content:center;gap:24px;margin-bottom:20px"><div style="text-align:center"><div style="font-size:24px;font-weight:800;color:var(--orange)" id="medal-coins">${user.coins}</div><div style="font-size:12px;color:var(--text-sub)">当前金币</div></div><div style="text-align:center"><div style="font-size:24px;font-weight:800;color:var(--purple)" id="medal-count">${user.medals}</div><div style="font-size:12px;color:var(--text-sub)">当前勋章</div></div></div><div style="display:flex;gap:10px"><button class="btn-primary" style="flex:1;justify-content:center" onclick="confirmMedal()">兑换勋章 🏅</button><button onclick="hideModal('medal-modal')" style="flex:1;padding:14px;background:var(--bg);border-radius:var(--radius-sm);font-weight:800;color:var(--text-sub)">取消</button></div><div style="margin-top:12px;font-size:13px;color:var(--text-sub)" id="medal-adopt-hint"></div></div></div>`;renderShopGrid(currentShopCat);}
+function switchShopCat(id){currentShopCat=id;document.querySelectorAll('.shop-cat-btn').forEach((b,i)=>b.classList.toggle('active',SHOP_CATS[i].id===id));renderShopGrid(id);}
+function renderShopGrid(catId){const user=APP.currentUser;const items=user.shopItems[catId]||SHOP_ITEMS[catId]||[];const grid=document.getElementById('shop-grid');if(!grid)return;if(catId==='medal'){grid.innerHTML=`<div class="shop-item" onclick="showMedalModal()" style="grid-column:1/-1;flex-direction:row;gap:16px;padding:20px"><span style="font-size:48px">🏅</span><div style="flex:1;text-align:left"><div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:4px">兑换勋章</div><div style="font-size:13px;color:var(--text-sub)">10枚金币换1枚勋章，集满10枚勋章可领养新宠物</div><div style="display:flex;align-items:center;gap:6px;margin-top:8px"><span>🪙</span><span style="font-size:16px;font-weight:800;color:var(--orange)">10</span></div></div></div><div style="grid-column:1/-1;background:white;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)"><div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:12px">🏅 勋章进度</div><div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:6px"><span>当前勋章</span><span>${user.medals} / 10</span></div><div class="progress-bar"><div class="progress-fill" style="width:${Math.min(user.medals*10,100)}%;background:linear-gradient(90deg,#FFD700,#FFA500)"></div></div></div>${user.medals>=10?'<button class="btn-primary" onclick="showAdoptModal()" style="white-space:nowrap">🐾 领养新宠物！</button>':''}</div><div style="margin-top:8px;font-size:13px;color:${user.medals>=10?'var(--green)':'var(--text-sub)'}">${user.medals>=10?'🎉 勋章够了，可以领养新宠物啦！':'还需要 '+(10-user.medals)+' 枚勋章'}</div></div>`;return;}grid.innerHTML=items.map(item=>`<div class="shop-item" onclick="showBuyModal(${JSON.stringify(item).replace(/"/g,'&quot;')})"><span class="shop-item-emoji">${item.emoji}</span><span class="shop-item-name">${item.name}</span><div class="shop-item-price"><span>🪙</span><span>${item.price}</span></div></div>`).join('');}
+let pendingBuyItem=null;
+function showBuyModal(item){const user=APP.currentUser;if(!user.pets.length){showToast('先领养一只宠物吧！');return;}pendingBuyItem={...item,cat:currentShopCat};document.getElementById('buy-item-emoji').textContent=item.emoji;document.getElementById('buy-item-name').textContent=item.name;document.getElementById('buy-item-price').textContent=item.price;const desc={eat:'宠物会张嘴大口吃掉，心情变好！',play:'宠物会开心地跳跃玩耍！',dress:'帮宠物穿上漂亮的衣服！',jump:'宠物会运动跳跃，身体棒棒！',run:'宠物全力奔跑，超级开心！',bath:'宠物会变得香喷喷、干干净净！'};document.getElementById('buy-item-desc').textContent=desc[item.anim]||'宠物会非常开心！';const can=user.coins>=item.price;const btn=document.getElementById('buy-confirm-btn');btn.style.opacity=can?'1':'0.5';btn.textContent=can?'确认购买':`金币不足（还差${item.price-user.coins}枚）`;showModal('buy-modal');}
+function confirmBuy(){const user=APP.currentUser;const item=pendingBuyItem;if(!item)return;if(user.coins<item.price){showToast('💰 金币不足！');return;}user.coins-=item.price;if(!user.inventory[item.cat])user.inventory[item.cat]={};user.inventory[item.cat][item.id]=(user.inventory[item.cat][item.id]||0)+1;Store.saveUser(user);hideModal('buy-modal');showToast(`🛒 购买成功！获得 ${item.name}，当前拥有 ${user.inventory[item.cat][item.id]} 个`);updateTopBar();document.getElementById('shop-coins').textContent=user.coins;playSound('buy');}
+function showMedalModal(){const user=APP.currentUser;document.getElementById('medal-coins').textContent=user.coins;document.getElementById('medal-count').textContent=user.medals;const h=document.getElementById('medal-adopt-hint');h.textContent=user.medals>=10?'🎉 勋章已够！可以领养新宠物了！':'还需 '+(10-user.medals)+' 枚勋章';h.style.color=user.medals>=10?'var(--green)':'var(--text-sub)';showModal('medal-modal');}
+function confirmMedal(){const user=APP.currentUser;if(user.coins<10){showToast('🪙 金币不足10枚！');return;}user.coins-=10;user.medals+=1;Store.saveUser(user);document.getElementById('medal-coins').textContent=user.coins;document.getElementById('medal-count').textContent=user.medals;updateTopBar();playSound('level_up');if(user.medals>=10){showToast('🎉 集满10枚勋章！可以领养新宠物了！');showPetDialogue('太棒了！可以领养新朋友啦！');}else{showToast(`🏅 获得1枚勋章！当前${user.medals}枚`);showPetDialogue('努力收集勋章吧！');}if(currentShopCat==='medal')renderShopGrid('medal');}
+document.addEventListener('DOMContentLoaded',function(){var js=document.getElementById('js-status');if(js){js.style.display='block';js.textContent='✅ JS 已加载 | Cloud:'+(CLOUD_ENABLED?'on':'off');}var lb=document.querySelector('.login-btn');if(lb){lb.addEventListener('click',function(e){e.preventDefault();doLogin();});lb.addEventListener('touchend',function(e){e.preventDefault();doLogin();});}console.log('Pet Planet ready, Cloud:',CLOUD_ENABLED,'Store OK:',!!Store);});
+</script>
+<script>
+let pinInput='';
+function renderConfig(){const area=document.getElementById('content-area');if(!APP.configUnlocked){renderConfigLock(area);}else{renderConfigMenu(area);}}
+function renderConfigLock(area){pinInput='';area.innerHTML=`<div class="config-locked anim-slideup"><div class="config-lock-icon">🔒</div><div class="config-lock-title">配置中心</div><div class="config-lock-sub">请输入6位密码解锁</div><div style="margin:20px 0"><div id="pin-display" style="display:flex;gap:10px;justify-content:center;margin-bottom:20px">${Array(6).fill(0).map((_,i)=>`<div id="pin-dot-${i}" style="width:16px;height:16px;border-radius:50%;background:var(--border);transition:background 0.2s"></div>`).join('')}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(n=>`<button onclick="pinPress('${n}')" style="height:64px;font-size:${n==='⌫'?'22':'24'}px;font-weight:800;background:${n===''?'transparent':'white'};border-radius:var(--radius-sm);color:var(--text);box-shadow:${n===''?'none':'0 2px 8px rgba(124,92,191,0.12)'};${n===''?'pointer-events:none':''}">${n}</button>`).join('')}</div></div><div style="font-size:12px;color:var(--text-sub)">默认密码：123456</div></div>`;}
+function pinPress(val){if(val==='')return;if(val==='⌫'){pinInput=pinInput.slice(0,-1);}else if(pinInput.length<6){pinInput+=val;}for(let i=0;i<6;i++){const d=document.getElementById(`pin-dot-${i}`);if(d)d.style.background=i<pinInput.length?'var(--purple)':'var(--border)';}if(pinInput.length===6){const user=APP.currentUser;if(pinInput===(user.configPin||'123456')){APP.configUnlocked=true;showToast('✅ 解锁成功！');setTimeout(()=>renderConfigMenu(document.getElementById('content-area')),200);}else{showToast('❌ 密码错误，请重试');const el=document.querySelector('.config-locked');if(el)el.classList.add('anim-shake');setTimeout(()=>{pinInput='';renderConfigLock(document.getElementById('content-area'));},600);}}}
+function renderConfigMenu(area){const user=APP.currentUser;const cycle=getCycleInfo(user);area.innerHTML=`<div style="padding:16px 16px 8px;display:flex;align-items:center;justify-content:space-between"><div style="font-size:20px;font-weight:800;color:var(--text)">⚙️ 配置中心</div><button onclick="lockConfig()" style="font-size:13px;color:var(--text-sub);font-weight:700;padding:6px 12px;background:var(--bg);border-radius:100px">🔒 锁定</button></div><div class="config-section"><div class="config-section-title">💰 金币管理</div><div class="config-item" onclick="showRechargeModal()"><span class="config-item-icon">🪙</span><div class="config-item-info"><div class="config-item-title">给孩子充值金币</div><div class="config-item-sub">当前余额：${user.coins} 枚金币</div></div><span class="config-item-arrow">›</span></div></div><div class="config-section"><div class="config-section-title">📅 计分周期</div><div class="config-item" onclick="showCycleModal()"><span class="config-item-icon">📅</span><div class="config-item-info"><div class="config-item-title">计分周期设置</div><div class="config-item-sub">当前：${cycle.startStr} ~ ${cycle.endStr}</div></div><span class="config-item-arrow">›</span></div></div><div class="config-section"><div class="config-section-title">⭐ 得星项管理</div><div class="config-item" onclick="showStarItemsModal('add')"><span class="config-item-icon">➕</span><div class="config-item-info"><div class="config-item-title">加星项目设置</div><div class="config-item-sub">管理各类加星项目和分值</div></div><span class="config-item-arrow">›</span></div><div class="config-item" onclick="showStarItemsModal('deduct')"><span class="config-item-icon">➖</span><div class="config-item-info"><div class="config-item-title">扣星项目设置</div><div class="config-item-sub">管理扣星项目和分值</div></div><span class="config-item-arrow">›</span></div></div><div class="config-section"><div class="config-section-title">🛍️ 商店管理</div><div class="config-item" onclick="showShopConfigModal()"><span class="config-item-icon">🏷️</span><div class="config-item-info"><div class="config-item-title">商品价格设置</div><div class="config-item-sub">调整各商品金币价格</div></div><span class="config-item-arrow">›</span></div></div><div class="config-section"><div class="config-section-title">🔐 安全设置</div><div class="config-item" onclick="showChangePinModal()"><span class="config-item-icon">🔑</span><div class="config-item-info"><div class="config-item-title">修改配置密码</div><div class="config-item-sub">默认密码：123456</div></div><span class="config-item-arrow">›</span></div></div><div class="config-section"><div class="config-section-title">👤 账号</div><div class="config-item" onclick="confirmLogout()"><span class="config-item-icon">🚪</span><div class="config-item-info"><div class="config-item-title">退出登录</div><div class="config-item-sub">切换账号</div></div><span class="config-item-arrow">›</span></div></div>
+<div id="recharge-modal" class="modal hidden"><div class="modal-card"><div class="modal-title">🪙 充值金币</div><div style="font-size:14px;color:var(--text-sub);text-align:center;margin-bottom:16px">当前余额：<b style="color:var(--orange)">${user.coins}</b> 枚</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">${[10,20,30,50,100,200].map(n=>`<button onclick="quickRecharge(${n})" style="padding:14px;background:var(--bg);border-radius:var(--radius-sm);font-size:16px;font-weight:800;color:var(--purple);border:2px solid var(--border)">+${n}</button>`).join('')}</div><div style="display:flex;gap:10px;align-items:center;margin-bottom:16px"><input id="recharge-input" type="number" placeholder="自定义数量" style="flex:1;padding:14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:15px;font-family:inherit"><button class="btn-primary" onclick="customRecharge()">充值</button></div><button onclick="hideModal('recharge-modal')" style="width:100%;padding:14px;background:var(--bg);border-radius:var(--radius-sm);font-weight:800;color:var(--text-sub)">关闭</button></div></div>
+<div id="cycle-modal" class="modal hidden"><div class="modal-card"><div class="modal-title">📅 计分周期设置</div><div style="font-size:14px;color:var(--text-sub);margin-bottom:16px">设置周期开始日期，之后每7天自动进入下一周期</div><input type="date" id="cycle-start-input" value="${user.cycleStart}" style="width:100%;padding:14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:15px;font-family:inherit;margin-bottom:16px"><button class="btn-primary" style="width:100%;justify-content:center;margin-bottom:10px" onclick="saveCycleStart()">保存设置</button><button onclick="hideModal('cycle-modal')" style="width:100%;padding:14px;background:var(--bg);border-radius:var(--radius-sm);font-weight:800;color:var(--text-sub)">取消</button></div></div>
+<div id="star-items-modal" class="modal hidden"><div class="modal-card"><div class="modal-title" id="star-items-modal-title">⭐ 加星项目</div><div id="star-items-list" style="max-height:50vh;overflow-y:auto"></div><button class="btn-green" style="width:100%;justify-content:center;margin-top:12px" onclick="addNewStarItem()">＋ 添加新项目</button><button onclick="hideModal('star-items-modal')" style="width:100%;padding:14px;margin-top:8px;background:var(--bg);border-radius:var(--radius-sm);font-weight:800;color:var(--text-sub)">关闭</button></div></div>
+<div id="shop-config-modal" class="modal hidden"><div class="modal-card"><div class="modal-title">🏷️ 商品价格设置</div><div id="shop-config-list" style="max-height:55vh;overflow-y:auto"></div><button class="btn-primary" style="width:100%;justify-content:center;margin-top:12px" onclick="saveShopConfig()">保存价格</button><button onclick="hideModal('shop-config-modal')" style="width:100%;padding:14px;margin-top:8px;background:var(--bg);border-radius:var(--radius-sm);font-weight:800;color:var(--text-sub)">取消</button></div></div>
+<div id="change-pin-modal" class="modal hidden"><div class="modal-card"><div class="modal-title">🔑 修改密码</div><div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px"><input type="password" id="old-pin" placeholder="当前密码" maxlength="6" style="padding:14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:15px;font-family:inherit"><input type="password" id="new-pin" placeholder="新密码（6位数字）" maxlength="6" style="padding:14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:15px;font-family:inherit"><input type="password" id="confirm-pin" placeholder="确认新密码" maxlength="6" style="padding:14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:15px;font-family:inherit"></div><button class="btn-primary" style="width:100%;justify-content:center;margin-bottom:8px" onclick="saveNewPin()">确认修改</button><button onclick="hideModal('change-pin-modal')" style="width:100%;padding:14px;background:var(--bg);border-radius:var(--radius-sm);font-weight:800;color:var(--text-sub)">取消</button></div></div>`;}
+function lockConfig(){APP.configUnlocked=false;renderConfig();}
+function showRechargeModal(){showModal('recharge-modal');}
+function quickRecharge(n){const user=APP.currentUser;user.coins+=n;Store.saveUser(user);showToast(`🪙 充值 ${n} 金币成功！当前 ${user.coins} 枚`);updateTopBar();hideModal('recharge-modal');renderConfigMenu(document.getElementById('content-area'));}
+function customRecharge(){const v=parseInt(document.getElementById('recharge-input').value);if(!v||v<=0){showToast('请输入正确的数量');return;}quickRecharge(v);}
+function showCycleModal(){showModal('cycle-modal');}
+function saveCycleStart(){const user=APP.currentUser;const v=document.getElementById('cycle-start-input').value;if(!v){showToast('请选择日期');return;}user.cycleStart=v;user.weekData={};Store.saveUser(user);hideModal('cycle-modal');showToast('✅ 计分周期已更新！');renderConfigMenu(document.getElementById('content-area'));}
+let starItemsMode='add';
+function showStarItemsModal(mode){starItemsMode=mode;document.getElementById('star-items-modal-title').textContent=mode==='add'?'⭐ 加星项目管理':'💫 扣星项目管理';renderStarItemsList();showModal('star-items-modal');}
+function renderStarItemsList(){const user=APP.currentUser;const list=document.getElementById('star-items-list');if(starItemsMode==='add'){let h='';Object.entries(user.starItems).forEach(([k,cat])=>{h+=`<div style="font-size:13px;font-weight:800;color:var(--text-sub);padding:10px 0 6px">${cat.label}</div>`;cat.items.forEach((item,idx)=>{h+=`<div style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:6px"><span style="flex:1;font-size:14px;font-weight:700;color:var(--text)">${item.name}</span><button onclick="changeStarVal('${k}',${idx},-1)" style="width:28px;height:28px;background:var(--border);border-radius:50%;font-size:16px;font-weight:800">-</button><span style="font-size:15px;font-weight:800;color:var(--green);min-width:28px;text-align:center">+${item.val}</span><button onclick="changeStarVal('${k}',${idx},1)" style="width:28px;height:28px;background:var(--border);border-radius:50%;font-size:16px;font-weight:800">+</button><button onclick="deleteStarItem('${k}',${idx})" style="color:var(--pink);font-size:18px;padding:4px">🗑️</button></div>`;});});list.innerHTML=h;}else{let h='';user.deductItems.forEach((item,idx)=>{h+=`<div style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:6px"><span style="flex:1;font-size:14px;font-weight:700;color:var(--text)">${item.name}</span><button onclick="changeDeductVal(${idx},1)" style="width:28px;height:28px;background:var(--border);border-radius:50%;font-size:16px;font-weight:800">-</button><span style="font-size:15px;font-weight:800;color:var(--pink);min-width:28px;text-align:center">${item.val}</span><button onclick="changeDeductVal(${idx},-1)" style="width:28px;height:28px;background:var(--border);border-radius:50%;font-size:16px;font-weight:800">+</button><button onclick="deleteDeductItem(${idx})" style="color:var(--pink);font-size:18px;padding:4px">🗑️</button></div>`;});list.innerHTML=h;}}
+function changeStarVal(k,idx,d){const user=APP.currentUser;user.starItems[k].items[idx].val=Math.max(1,Math.min(10,user.starItems[k].items[idx].val+d));Store.saveUser(user);renderStarItemsList();}
+function changeDeductVal(idx,d){const user=APP.currentUser;user.deductItems[idx].val=Math.min(-1,Math.max(-10,user.deductItems[idx].val+d));Store.saveUser(user);renderStarItemsList();}
+function deleteStarItem(k,idx){const user=APP.currentUser;user.starItems[k].items.splice(idx,1);Store.saveUser(user);renderStarItemsList();}
+function deleteDeductItem(idx){const user=APP.currentUser;user.deductItems.splice(idx,1);Store.saveUser(user);renderStarItemsList();}
+function addNewStarItem(){const name=prompt('新项目名称：');if(!name)return;const val=parseInt(prompt('星星数量（1-10）：'))||1;const user=APP.currentUser;if(starItemsMode==='add'){user.starItems.other.items.push({id:'c_'+Date.now(),name,val:Math.max(1,Math.min(10,val))});}else{user.deductItems.push({id:'c_'+Date.now(),name,val:-Math.max(1,Math.min(10,Math.abs(val)))});}Store.saveUser(user);renderStarItemsList();}
+function showShopConfigModal(){const user=APP.currentUser;const list=document.getElementById('shop-config-list');let h='';Object.entries(user.shopItems).forEach(([k,items])=>{if(k==='medal')return;const cat=SHOP_CATS.find(c=>c.id===k);h+=`<div style="font-size:13px;font-weight:800;color:var(--text-sub);padding:10px 0 6px">${cat?.label||k}</div>`;items.forEach((item,idx)=>{h+=`<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:6px"><span style="font-size:22px">${item.emoji}</span><span style="flex:1;font-size:14px;font-weight:700;color:var(--text)">${item.name}</span><input type="number" value="${item.price}" min="1" max="999" onchange="updateShopPrice('${k}',${idx},this.value)" style="width:64px;padding:8px;border:2px solid var(--border);border-radius:8px;text-align:center;font-size:14px;font-weight:800;font-family:inherit"><span style="font-size:13px;color:var(--text-sub)">🪙</span></div>`;});});list.innerHTML=h;showModal('shop-config-modal');}
+function updateShopPrice(k,idx,v){APP.currentUser.shopItems[k][idx].price=Math.max(1,parseInt(v)||1);}
+function saveShopConfig(){Store.saveUser(APP.currentUser);hideModal('shop-config-modal');showToast('✅ 商品价格已保存！');}
+function showChangePinModal(){showModal('change-pin-modal');}
+function saveNewPin(){const user=APP.currentUser;const o=document.getElementById('old-pin').value;const n=document.getElementById('new-pin').value;const c=document.getElementById('confirm-pin').value;if(o!==(user.configPin||'123456')){showToast('❌ 当前密码错误');return;}if(n.length!==6||!/^\d+$/.test(n)){showToast('新密码必须是6位数字');return;}if(n!==c){showToast('两次输入的密码不一致');return;}user.configPin=n;Store.saveUser(user);hideModal('change-pin-modal');showToast('✅ 密码修改成功！');}
+function confirmLogout(){if(confirm('确定要退出登录吗？')){APP.currentUser=null;APP.configUnlocked=false;document.getElementById('page-app').classList.remove('active');document.getElementById('page-login').classList.add('active');showToast('已退出登录');}}
+function renderProfile(){const user=APP.currentUser;const area=document.getElementById('content-area');const cycle=getCycleInfo(user);const stars=getCycleStars(user);const threshold=user.pets.length?getUpgradeThreshold(user.pets[APP.currentPetIndex]?.level||1):90;const coins=calcCoins(stars.total);const bars=buildWeekBars(user,cycle);const cats=buildCatStats(stars.log);
+area.innerHTML=`<div class="profile-header anim-slideup"><div class="profile-week">📅 ${cycle.startStr} ~ ${cycle.endStr}</div><div class="profile-stars-big">${stars.total}</div><div class="profile-stars-label">本周期累计星星</div><div class="profile-stats"><div class="profile-stat"><div class="profile-stat-val">+${stars.gained}</div><div class="profile-stat-label">获得</div></div><div class="profile-stat"><div class="profile-stat-val">-${stars.deducted}</div><div class="profile-stat-label">扣除</div></div><div class="profile-stat"><div class="profile-stat-val">${coins>0?coins:'--'}</div><div class="profile-stat-label">预计金币</div></div></div></div>
+<div class="card" style="margin-top:12px"><div class="card-title">🚀 本周期升级进度</div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--text-sub);margin-bottom:8px"><span>当前 ${stars.total} 星</span><span>目标 ${threshold} 星</span></div><div class="progress-bar" style="height:16px"><div class="progress-fill" style="width:${Math.min(Math.max(stars.total,0)/threshold*100,100)}%"></div></div><div style="margin-top:10px;font-size:14px;font-weight:700;text-align:center;color:${stars.total>=threshold?'var(--green)':'var(--purple)'}">${stars.total>=threshold?`🎉 本周目标达成！可获得 ${coins} 枚金币`:`还差 ${threshold-stars.total} 颗星星达成目标`}</div></div>
+<div class="card"><div class="card-title">📊 每日星星记录</div><div class="bar-chart" style="height:140px;align-items:flex-end;gap:8px">${bars.map(d=>`<div class="bar-item"><span class="bar-val">${d.total>0?d.total:''}</span><div class="bar" style="height:${d.total>0?Math.max(d.total/Math.max(...bars.map(b=>b.total),1)*100,8):4}px;background:${d.isToday?'linear-gradient(180deg,var(--yellow),var(--orange))':'linear-gradient(180deg,var(--purple-light),var(--purple))'}"></div><span class="bar-day" style="color:${d.isToday?'var(--purple)':'var(--text-sub)'};font-weight:${d.isToday?800:700}">${d.label}</span></div>`).join('')}</div></div>
+<div class="card"><div class="card-title">🏆 各类别表现</div>${cats.length?cats.map(c=>`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span style="font-size:20px;width:28px">${c.icon}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px"><span>${c.name}</span><span style="color:var(--green)">+${c.val} ⭐</span></div><div class="progress-bar" style="height:8px"><div class="progress-fill" style="width:${Math.min(c.val/Math.max(...cats.map(x=>x.val))*100,100)}%;background:${c.color}"></div></div></div></div>`).join(''):'<div style="text-align:center;color:var(--text-sub);font-size:14px;padding:16px">本周期还没有星星记录</div>'}</div>
+<div class="card"><div class="card-title">📋 最近记录</div>${renderStarLog(stars.log.slice(0,10))}</div>
+${user.pets.length?`<div class="card"><div class="card-title">🐾 宠物状态</div>${user.pets.map(p=>{const stage=PET_LEVELS.lv_range.find(r=>p.level>=r.min&&p.level<=r.max);return`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:8px"><span style="font-size:32px">${p.emoji}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:15px;font-weight:800;color:var(--text)">${p.name}</span><span style="font-size:13px;font-weight:700;color:var(--purple)">LV${p.level}</span></div><div class="progress-bar" style="height:8px"><div class="progress-fill" style="width:${(p.level-1)/19*100}%;background:linear-gradient(90deg,var(--yellow),var(--orange))"></div></div><div style="font-size:11px;color:var(--text-sub);margin-top:4px">${stage?stage.stage:''} · ${stage?stage.desc:''}</div></div></div>`;}).join('')}</div>`:''}
+${user.graduated.length?`<div class="card"><div class="card-title">🏆 毕业名人堂</div><div class="graduate-grid">${user.graduated.map(g=>`<div class="graduate-card"><div class="graduate-emoji">${g.emoji}</div><div class="graduate-name">${g.name}</div><div class="graduate-date">${new Date(g.graduatedAt).toLocaleDateString('zh-CN')}</div><div class="graduate-badge">LV20 ✨</div></div>`).join('')}</div></div>`:''}`;
+}
+function buildWeekBars(user,cycle){const bars=[];const today=new Date();const days=['日','一','二','三','四','五','六'];for(let i=0;i<7;i++){const d=new Date(cycle.start);d.setDate(d.getDate()+i);const key=d.toISOString().split('T')[0];const wd=user.weekData[key];const gained=wd?.gained||0;const deducted=wd?.deducted||0;const total=Math.max(0,gained-deducted);const isToday=d.toDateString()===today.toDateString();bars.push({label:'周'+days[d.getDay()],total:d>today?0:total,isToday});}return bars;}
+function buildCatStats(log){const cats={学习:{icon:'📚',val:0,color:'linear-gradient(90deg,#6AABF7,#4A8AD4)',name:'学习类'},生活:{icon:'🏠',val:0,color:'linear-gradient(90deg,#5DC87A,#3DAA5A)',name:'生活类'},运动:{icon:'🏃',val:0,color:'linear-gradient(90deg,#FFA94D,#FF8C00)',name:'运动类'},诚信:{icon:'💯',val:0,color:'linear-gradient(90deg,#F08080,#D06060)',name:'诚信类'},其他:{icon:'✨',val:0,color:'linear-gradient(90deg,#A07FD8,#7C5CBF)',name:'其他类'}};log.forEach(item=>{if(item.val<=0)return;const n=item.name||'';if(/作业|练|测|钢琴|写|学|记/.test(n))cats['学习'].val+=item.val;else if(/起床|洗|吃|抠|衣服|整洁/.test(n))cats['生活'].val+=item.val;else if(/跳绳|跑|踢|骑|球|运动/.test(n))cats['运动'].val+=item.val;else if(/实话|诚|信/.test(n))cats['诚信'].val+=item.val;else cats['其他'].val+=item.val;});return Object.values(cats).filter(c=>c.val>0);}
+</script>
+</body>
+</html>
